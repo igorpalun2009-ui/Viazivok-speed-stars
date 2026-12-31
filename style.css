@@ -2101,3 +2101,11 @@ body::before {
         border-color: #e44b43;
     }
 
+@media screen and (max-width: 768px) {
+    body .music-player,
+    body #musicPlayer {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+}
