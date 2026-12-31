@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10100f">
+    <title>Viazivok Speed Stars — Touge Division</title>
+    <meta name="description" content="Viazivok Speed Stars — небольшой автомобильный клуб. Crew, garage, night drives.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+    <div class="japanese-atmosphere">
+        <span>夜</span>
+        <span>速度</span>
+        <span>東京</span>
+        <span>闇</span>
+        <span>走</span>
+        <span>無限</span>
+        <span>峠</span>
+        <span>自由</span>
+        <span>零</span>
+        <span>車</span>
+    </div>
+
+    <div class="noise"></div>
+    <div class="page-grid"></div>
+
+    <header class="site-header">
+        <a class="brand" href="#home" aria-label="Viazivok Speed Stars home">
+            <img src="logo.png" alt="VSS Logo">
+        </a>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+
+        <nav class="main-nav" id="mainNav">
+            <a href="#crew">THE CREW <small>01</small></a>
+            <a href="#garage">THE GARAGE <small>02</small></a>
+            <a href="#maps">MAPS <small>03</small></a>
+            <a href="#gallery">GALLERY <small>04</small></a>
+            <a href="#about">ABOUT <small>05</small></a>
+
+        </nav>
+        <div class="header-side">EST. VZHIVKA <span>///</span> 20XX</div>
+    </header>
+
+    <main>
+        <section class="hero" id="home">
+            <div class="hero-photo"></div>
+            <div class="hero-shade"></div>
+            <div class="hero-topline">
+                <span>INDEPENDENT MOTOR CLUB</span>
+                <span>UKRAINE / EASTERN EUROPE</span>
+            </div>
+
+            <div class="hero-content">
+                <div class="hero-kicker"><span class="red-dot"></span> NO RULES. JUST THE ROAD.</div>
+                <h1>VIAZIVOK<br><em>SPEED</em> STARS<span class="hero-star">✳</span></h1>
+                <div class="hero-bottom">
+                    <p class="hero-jp">峠 — TOUGE CULTURE</p>
+                    <p class="hero-description">A small crew. Different machines.<br>One thing in common — the love of driving.</p>
+                </div>
+            </div>
+
+            <div class="hero-vertical">夜のドライブ — NIGHT DRIVE</div>
+            <div class="hero-stamp"><span>VSS</span><small>DRIVE<br>YOUR<br>WAY</small></div>
+            <a class="scroll-cue" href="#crew"><span></span> SCROLL TO EXPLORE</a>
+            <div class="hero-index">001 <b>/</b> 004</div>
+        </section>
+
+        <div class="ticker" aria-label="Club motto">
+            <div class="ticker-track">
+                <span>ХАЙВАН</span><i>✳</i><span>ПИВО</span><i>✳</i><span>ОДЭЖДЕ</span><i>✳</i><span>ИНЦЕЛ ДИ</span><i>✳</i><span>ЧЕЧНЯ</span>
+                <span>ХАЙВАН</span><i>✳</i><span>ПИВО</span><i>✳</i><span>ОДЭЖДЕ</span><i>✳</i><span>ИНЦЕЛ ДИ</span><i>✳</i><span>ЧЕЧНЯ</span>
+            </div>
+        </div>
+
+        <section class="section crew-section" id="crew">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">01 / THE PEOPLE BEHIND THE WHEELS</span>
+                    <h2>THE <em>CREW</em></h2>
+                </div>
+                <p class="section-note">Not a team. Not a competition.<br>Just people who love cars.</p>
+            </div>
+
+            <div class="crew-grid">
+                <button class="crew-card" data-name="Санёк" data-number="01" data-cars="Renault Duster / Suzuki Swift / ZAZ Slavuta" data-role="Самый опытный водитель своей комнаты (недостаёт до педалей)">
+                    <span class="card-index">01 — DRIVER</span>
+                    <div class="crew-photo" style="background-image: url('images/sanek.jpg')"></div>
+                    <span class="crew-card-bottom"><span><strong>САНЁК</strong><small>THREE MACHINES</small></span><b>↗</b></span>
+                </button>
+
+                <button class="crew-card" data-name="Валик" data-number="02" data-cars="Honda Civic / Lada Kalina" data-role="Единственный у кого есть права и своя машина">
+                    <span class="card-index">02 — DRIVER</span>
+                    <div class="crew-photo" style="background-image: url('images/Valik.jpg')"></div>
+                    <span class="crew-card-bottom"><span><strong>ВАЛИК</strong><small>TWO MACHINES</small></span><b>↗</b></span>
+                </button>
+
+                <button class="crew-card" data-name="Гарик" data-number="03" data-cars="Škoda Fabia" data-role="Поглощает весь дальный свет встречного траспорта">
+                    <span class="card-index">03 — DRIVER</span>
+                    <div class="crew-photo" style="background-image: url('images/garik.jpg')"></div>
+                    <span class="crew-card-bottom"><span><strong>ГАРИК</strong><small>ONE MACHINE</small></span><b>↗</b></span>
+                </button>
+            </div>
+        </section>
+
+
+        <section class="garage-section" id="garage">
+            <div class="section garage-inner">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">02 / MACHINES & PERSONALITY</span>
+                        <h2>THE <em>GARAGE</em></h2>
+                    </div>
+                    <p class="section-note">Every car has a story.<br>These are ours.</p>
+                </div>
+
+                <div class="car-grid">
+                    <button class="car-card" data-owner="Санёк" data-model="Renault Duster" data-number="01">
+                        <div class="crew-photo" style="background-image: url('images/Duster.jpg')"></div>
+                        <div class="car-info">
+                            <h3>RENAULT DUSTER</h3>
+                            <div><span>OWNER</span><b>САНЁК</b></div>
+                        </div>
+                    </button>
+
+                    <button class="car-card" data-owner="Санёк" data-model="Suzuki Swift" data-number="02">
+                        <div class="crew-photo" style="background-image: url('images/Swift.jpg')"></div>
+                        <div class="car-info">
+                            <h3>SUZUKI SWIFT</h3>
+                            <div><span>OWNER</span><b>САНЁК</b></div>
+                        </div>
+                    </button>
+
+                    <button class="car-card" data-owner="Санёк" data-model="ZAZ Slavuta" data-number="03">
+                        <div class="crew-photo" style="background-image: url('images/slavuta.jpg')"></div>
+                        <div class="car-info">
+                            <h3>ZAZ SLAVUTA</h3>
+                            <div><span>OWNER</span><b>САНЁК</b></div>
+                        </div>
+                    </button>
+
+                    <button class="car-card" data-owner="Валик" data-model="Honda Civic" data-number="04">
+                        <div class="crew-photo" style="background-image: url('images/civic.jpg')"></div>
+                        <div class="car-info">
+                            <h3>HONDA CIVIC</h3>
+                            <div><span>OWNER</span><b>ВАЛИК</b></div>
+                        </div>
+                    </button>
+
+                    <button class="car-card" data-owner="Валик" data-model="Lada Kalina" data-number="05">
+                        <div class="crew-photo" style="background-image: url('images/Kalina.jpg')"></div>
+                        <div class="car-info">
+                            <h3>LADA KALINA</h3>
+                            <div><span>OWNER</span><b>ВАЛИК</b></div>
+                        </div>
+                    </button>
+
+                    <button class="car-card" data-owner="Гарик" data-model="Škoda Fabia" data-number="06">
+                        <div class="crew-photo" style="background-image: url('images/fabia.jpg')"></div>
+                        <div class="car-info">
+                            <h3>ŠKODA FABIA</h3>
+                            <div><span>OWNER</span><b>ГАРИК</b></div>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="garage-foot">
+                    <span>06 MACHINES IN THE GARAGE</span>
+                    <span>MORE THAN JUST TRANSPORT</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="map-section" id="maps">
+            <div class="section map-inner">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">03 / UNDERGROUND ROUTES</span>
+                        <h2>RACING <em>LOCATIONS</em></h2>
+                    </div>
+
+                    <p class="section-note">
+                        LEGENDARY JAPANESE ROADS.
+                        CHOOSE YOUR DESTINATION.
+                    </p>
+                </div>
+
+                <div class="map-layout">
+
+                    <div class="map-container">
+                        <div id="japanMap"></div>
+
+                        <div class="map-overlay">
+                            <span>JAPAN / LIVE MAP</span>
+                            <span>35° 41' N / 139° 41' E</span>
+                        </div>
+                    </div>
+
+                    <div class="map-sidebar">
+                        <span class="eyebrow">SELECT YOUR ROUTE</span>
+
+                        <div class="route-list">
+
+                            <button class="route-btn" data-route="c1">
+                                <span>01</span>
+                                <div>
+                                    <strong>C1 LOOP</strong>
+                                    <small>TOKYO / EXPRESSWAY</small>
+                                </div>
+                            </button>
+
+                            <button class="route-btn" data-route="wangan">
+                                <span>02</span>
+                                <div>
+                                    <strong>WANGAN LINE</strong>
+                                    <small>TOKYO / BAY AREA</small>
+                                </div>
+                            </button>
+
+                            <button class="route-btn" data-route="hakone">
+                                <span>03</span>
+                                <div>
+                                    <strong>HAKONE</strong>
+                                    <small>KANAGAWA / MOUNTAINS</small>
+                                </div>
+                            </button>
+
+                            <button class="route-btn" data-route="akagi">
+                                <span>04</span>
+                                <div>
+                                    <strong>AKAGI</strong>
+                                    <small>GUNMA / MOUNTAINS</small>
+                                </div>
+                            </button>
+
+                        </div>
+
+                        <div class="route-info">
+
+                            <div class="route-editor">
+
+                                <button id="addRouteBtn" class="add-route-btn">
+                                    + ADD YOUR ROUTE
+                                </button>
+
+                                <div id="routeEditorPanel" class="route-editor-panel" hidden>
+
+                                    <span class="eyebrow">ROUTE CREATOR</span>
+
+                                    <h3>DRAW YOUR ROUTE</h3>
+
+                                    <p id="drawingStatus">
+                                        Click on the map to add route points.
+                                    </p>
+
+                                    <label for="customRouteName">ROUTE NAME</label>
+                                    <input type="text"
+                                           id="customRouteName"
+                                           placeholder="My Midnight Route"
+                                           maxlength="50">
+
+                                    <label for="customRouteDescription">DESCRIPTION</label>
+                                    <textarea id="customRouteDescription"
+                                              placeholder="Describe your route..."
+                                              maxlength="250"></textarea>
+
+                                    <div class="editor-buttons">
+                                        <button id="undoRoutePoint">UNDO POINT</button>
+                                        <button id="cancelRouteBtn">CANCEL</button>
+                                    </div>
+
+                                    <button type="button" id="saveRouteBtn" class="save-route-btn">SAVE ROUTE</button>
+
+                                </div>
+                            </div>
+
+                            <span class="eyebrow">LOCATION DATA</span>
+                            <h3 id="routeTitle">SELECT A LOCATION</h3>
+                            <p id="routeDescription">
+                                Choose a destination to discover the route.
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+
+        <section class="gallery-section section" id="gallery">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">03 / MOMENTS THAT STAY</span>
+                    <h2>THE <em>GALLERY</em></h2>
+                </div>
+                <p class="section-note">The nights, the roads,<br>the people, the machines.</p>
+            </div>
+
+            <div class="gallery-grid">
+                <div class="gallery-art art-road"
+                     style="background-image: url('images/civic in the gas station.jpg');">
+                </div>
+
+                <div class="gallery-art art-night"
+                     style="background-image: url('images/gallery-night.jpg');">
+                </div>
+
+                <div class="gallery-art art-detail"
+                     style="background-image: url('images/gallery-detail.jpg');">
+                </div>
+            </div>
+            <p class="gallery-caption">REAL CARS. REAL PEOPLE. REAL MOMENTS. <span>— VSS ARCHIVE</span></p>
+        </section>
+
+        <section class="about-section" id="about">
+            <div class="about-inner section">
+                <div class="about-left">
+                    <span class="eyebrow">04 / WHO WE ARE</span>
+                    <h2>BUILT ON<br><em>PASSION.</em></h2>
+                    <p class="about-jp">車 — CARS ARE JUST THE BEGINNING</p>
+                </div>
+                <div class="about-right">
+                    <p class="about-lead">Viazivok Speed Stars is a small crew united by a shared passion for cars and driving.</p>
+                    <p>Different cars, different characters, one garage. We don't chase numbers or pretend to be something we're not. This is our corner of car culture — built around friendship, late-night conversations and the machines we love.</p>
+                    <div class="about-signature">VIAZIVOK <span>✳</span> SPEED STARS</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="closing-banner">
+            <div class="closing-kanji">走</div>
+            <p>THE ROAD IS YOURS.</p>
+            <h2>SEE YOU <em>OUT THERE.</em></h2>
+            <span>VIAZIVOK SPEED STARS / END OF TRANSMISSION</span>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <a class="footer-brand" href="#home">VYAZIVOK <b>SPEED STARS</b></a>
+        <span>INDEPENDENT MOTOR CLUB</span>
+        <span>© <span id="year"></span> VSS — ALL ROADS LEAD SOMEWHERE.</span>
+    </footer>
+
+    <div class="modal" id="infoModal" aria-hidden="true">
+        <div class="modal-backdrop" data-close></div>
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <button class="modal-close" id="modalClose" aria-label="Закрыть">×</button>
+            <span class="eyebrow" id="modalEyebrow">VSS / PROFILE</span>
+            <h2 id="modalTitle">DETAILS</h2>
+            <div class="modal-rule"></div>
+            <div class="modal-info">
+                <span id="modalLabel">INFO</span>
+                <p id="modalMain"></p>
+            </div>
+            <div class="modal-info">
+                <span id="modalSubLabel">GARAGE</span>
+                <p id="modalSub"></p>
+            </div>
+            <div class="modal-specs" id="modalSpecs">
+                <div class="modal-specs-title">TECHNICAL SPECIFICATIONS</div>
+
+                <div class="specs-grid">
+                    <div class="spec-item">
+                        <span>ENGINE</span>
+                        <b id="specEngine">—</b>
+                    </div>
+
+                    <div class="spec-item">
+                        <span>POWER</span>
+                        <b id="specPower">—</b>
+                    </div>
+
+                    <div class="spec-item">
+                        <span>DRIVETRAIN</span>
+                        <b id="specDrive">—</b>
+                    </div>
+
+                    <div class="spec-item">
+                        <span>TRANSMISSION</span>
+                        <b id="specTransmission">—</b>
+                    </div>
+
+                    <div class="spec-item">
+                        <span>YEAR</span>
+                        <b id="specYear">—</b>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-info">
+                <span>DESCRIPTION</span>
+                <p id="modalDescription"></p>
+            </div>
+
+            <p class="modal-note" id="modalNote"></p>
+            <div class="modal-footer">VYAZIVOK SPEED STARS <span>✳</span></div>
+        </div>
+    </div>
+
+
+
+    <!-- EUROBEAT MUSIC PLAYER -->
+    <!-- EUROBEAT MUSIC PLAYER -->
+    <div class="music-player">
+
+        <div class="music-top">
+            <div class="music-disc">♫</div>
+
+            <div>
+                <span class="music-label">INITIAL D SOUND SYSTEM</span>
+                <div class="music-title" id="musicTitle">EUROBEAT MIX</div>
+            </div>
+
+            <span class="music-status" id="musicStatus">OFF</span>
+        </div>
+
+        <audio id="siteAudio" preload="metadata"></audio>
+
+        <div class="music-controls">
+            <button id="musicPrev">|◀</button>
+            <button id="musicPlay">▶</button>
+            <button id="musicNext">▶|</button>
+
+            <div class="music-track">
+                <div class="music-progress">
+                    <div id="musicProgress"></div>
+                </div>
+
+                <div class="music-time">
+                    <span id="musicCurrent">0:00</span>
+                    <span id="musicDuration">0:00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="music-volume">
+            <span>VOL</span>
+            <input id="musicVolume" type="range"
+                   min="0" max="1" step="0.01" value="0.5">
+        </div>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="script.js"></script>
+    </div>
+
+</body>
+</html>
+const musicPlayer = document.querySelector(".music-player");
+
+let isDragging = false;
+let offsetX = 0;
+let offsetY = 0;
+
+musicPlayer.addEventListener("mousedown", (e) => {
+    if (e.target.closest("button, input, audio")) return;
+
+    isDragging = true;
+
+    const rect = musicPlayer.getBoundingClientRect();
+
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+});
+
+document.addEventListener("mousemove", (e) => {
+    if (!isDragging) return;
+
+    musicPlayer.style.left = `${e.clientX - offsetX}px`;
+    musicPlayer.style.top = `${e.clientY - offsetY}px`;
+
+    musicPlayer.style.bottom = "auto";
+});
+
+document.addEventListener("mouseup", () => {
+    isDragging = false;
+});
