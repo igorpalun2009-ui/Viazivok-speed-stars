@@ -439,7 +439,7 @@ const racingRoutes = {
     zoom: 14,
     description: "Mount Akagi — Gunma Prefectural Route 4. Initial D RedSuns home course.",
     popupLabel: "GUNMA / TOUGE",
-    bounds: "(36.480,139.100,36.560,139.190)",
+    bounds: "(36.535,139.160,36.542,139.167)",
     filters: ['way["ref"="4"]']
 }
 };
