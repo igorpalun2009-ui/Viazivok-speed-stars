@@ -452,35 +452,38 @@
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
         <script src="script.js"></script>
     </div>
+    <script>
+        const musicPlayer = document.querySelector(".music-player");
+
+        let isDragging = false;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        musicPlayer.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button, input, audio")) return;
+
+        isDragging = true;
+
+        const rect = musicPlayer.getBoundingClientRect();
+
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        });
+
+        document.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+
+        musicPlayer.style.left = `${e.clientX - offsetX}px`;
+        musicPlayer.style.top = `${e.clientY - offsetY}px`;
+
+        musicPlayer.style.bottom = "auto";
+        });
+
+        document.addEventListener("mouseup", () => {
+        isDragging = false;
+        });
+    </script>
 
 </body>
 </html>
-const musicPlayer = document.querySelector(".music-player");
 
-let isDragging = false;
-let offsetX = 0;
-let offsetY = 0;
-
-musicPlayer.addEventListener("mousedown", (e) => {
-    if (e.target.closest("button, input, audio")) return;
-
-    isDragging = true;
-
-    const rect = musicPlayer.getBoundingClientRect();
-
-    offsetX = e.clientX - rect.left;
-    offsetY = e.clientY - rect.top;
-});
-
-document.addEventListener("mousemove", (e) => {
-    if (!isDragging) return;
-
-    musicPlayer.style.left = `${e.clientX - offsetX}px`;
-    musicPlayer.style.top = `${e.clientY - offsetY}px`;
-
-    musicPlayer.style.bottom = "auto";
-});
-
-document.addEventListener("mouseup", () => {
-    isDragging = false;
-});
