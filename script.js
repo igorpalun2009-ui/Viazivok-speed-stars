@@ -434,14 +434,14 @@ const racingRoutes = {
         filters: ['way["ref"="732"]']
     },
     akagi: {
-        name: "AKAGI",
-        coordinates: [36.5600, 139.1700],
-        zoom: 12,
-        description: "Mountain roads around Mount Akagi, Gunma Prefecture.",
-        popupLabel: "GUNMA / TOUGE",
-        bounds: "(36.480,139.100,36.650,139.250)",
-        filters: ['way["name"~"赤城|Akagi",i]', 'way["ref"="4"]']
-    }
+    name: "AKAGI",
+    coordinates: [36.544, 139.1678],
+    zoom: 14,
+    description: "Mount Akagi — Gunma Prefectural Route 4. Initial D RedSuns home course.",
+    popupLabel: "GUNMA / TOUGE",
+    bounds: "(36.480,139.100,36.560,139.190)",
+    filters: ['way["ref"="4"]']
+}
 };
 
 const racingIcon = L.divIcon({
@@ -488,31 +488,53 @@ async function fetchOverpassRoute(route) {
 }
 
 async function loadRacingRoute(id) {
-    if (racingRouteLayers[id]) return racingRouteLayers[id];
+    if (racingRouteLayers[id]) {
+        return racingRouteLayers[id];
+    }
 
     const route = racingRoutes[id];
     const ways = await fetchOverpassRoute(route);
     const layers = [];
 
     ways.forEach(way => {
-        const points = way.geometry.map(point => [point.lat, point.lon]);
+        const points = way.geometry.map(point => [
+            point.lat,
+            point.lon
+        ]);
+
         const outline = L.polyline(points, {
-            color: "#080808", weight: 9, opacity: 0.88,
-            lineCap: "round", lineJoin: "round"
+            color: "#080808",
+            weight: 9,
+            opacity: 0.88,
+            lineCap: "round",
+            lineJoin: "round"
         }).addTo(japanMap);
 
         const line = L.polyline(points, {
-            color: "#168cff", weight: 5, opacity: 1,
-            lineCap: "round", lineJoin: "round"
+            color: "#168cff",
+            weight: 5,
+            opacity: 1,
+            lineCap: "round",
+            lineJoin: "round"
         }).addTo(japanMap);
 
         layers.push(outline, line);
     });
 
+    if (layers.length === 0) {
+        throw new Error("No road geometry found for " + route.name);
+    }
+
     const group = L.featureGroup(layers);
-    racingRouteLayers[id] = { layers, bounds: group.getBounds() };
+
+    racingRouteLayers[id] = {
+        layers,
+        bounds: group.getBounds()
+    };
+
     return racingRouteLayers[id];
 }
+
 
 // Add one marker per location. No duplicate marker creation.
 Object.entries(racingRoutes).forEach(([id, route]) => {
