@@ -830,7 +830,66 @@ savedCustomRoutes.forEach(route => {
 
 });
 
-// Save route
+
+// SAVE CUSTOM ROUTE
+saveRouteBtn.addEventListener("click", () => {
+
+    const name = routeNameInput.value.trim();
+    const description = routeDescriptionInput.value.trim();
+
+    // Check route name
+    if (!name) {
+        alert("Please enter a route name.");
+        routeNameInput.focus();
+        return;
+    }
+
+    // Check route points
+    if (currentPoints.length < 2) {
+        alert("Add at least 2 points to your route.");
+        return;
+    }
+
+    // Create route object
+    const newRoute = {
+        id: crypto.randomUUID(),
+        name: name,
+        description: description,
+        points: currentPoints.map(point => [...point])
+    };
+
+    // Save to localStorage
+    try {
+        const updatedRoutes = [...savedCustomRoutes, newRoute];
+
+        localStorage.setItem(
+            CUSTOM_ROUTES_KEY,
+            JSON.stringify(updatedRoutes)
+        );
+
+        savedCustomRoutes = updatedRoutes;
+
+    } catch (error) {
+        console.error("Route saving error:", error);
+        alert("Could not save route. Storage may be full.");
+        return;
+    }
+
+    // Display route on map and in sidebar
+    displayCustomRoute(newRoute);
+
+    // Finish drawing
+    cancelRouteDrawing();
+
+    // Clear inputs
+    routeNameInput.value = "";
+    routeDescriptionInput.value = "";
+
+    // Confirmation
+    alert(`Route "${name}" saved successfully!`);
+
+});
+
 const musicPlayer = document.querySelector(".music-player");
 
 if (musicPlayer) {
