@@ -401,44 +401,49 @@ L.tileLayer(
 
 
 
-/* ===== CUSTOM ROUTE DRAWING SYSTEM ===== */
+/* ===== JAPAN RACING ROUTES ===== */
 
-// Racing locations
+// One route registry and one loader for all Japanese road geometries.
+// The editor for user-created routes remains separate below.
 const racingRoutes = {
     c1: {
         name: "C1 LOOP",
         coordinates: [35.6655, 139.7597],
         zoom: 13,
-        description: "The legendary Tokyo Metropolitan Expressway. A famous urban expressway winding through the heart of Tokyo.",
-        popupLabel: "TOKYO EXPRESSWAY"
+        description: "Tokyo Metropolitan Expressway Inner Circular Route.",
+        popupLabel: "TOKYO EXPRESSWAY",
+        bounds: "(35.635,139.735,35.690,139.805)",
+        filters: ['way["name"~"都心環状線|Inner Circular|C1",i]']
     },
-
     wangan: {
         name: "WANGAN LINE",
         coordinates: [35.6205, 139.7800],
         zoom: 12,
-        description: "Tokyo Bay area. Famous for its long expressway sections and underground Wangan racing culture.",
-        popupLabel: "TOKYO BAY"
+        description: "Tokyo Bay Bayshore Route.",
+        popupLabel: "TOKYO BAY",
+        bounds: "(35.570,139.735,35.680,139.900)",
+        filters: ['way["name"~"湾岸線|Bayshore",i]']
     },
-
     hakone: {
         name: "HAKONE NANAMAGARI",
         coordinates: [35.2240, 139.0850],
         zoom: 14,
-        description: "INITIAL D — TEAM SPIRAL. Hakone Nanamagari on Prefectural Route 732. The full section from Sanmaibashi to Hatajuku, featuring the uphill and downhill course.",
-        popupLabel: "INITIAL D / FIFTH STAGE"
+        description: "Hakone Nanamagari on Japanese Prefectural Route 732.",
+        popupLabel: "INITIAL D / FIFTH STAGE",
+        bounds: "(35.180,139.025,35.245,139.125)",
+        filters: ['way["ref"="732"]']
     },
-
     akagi: {
         name: "AKAGI",
         coordinates: [36.5600, 139.1700],
         zoom: 12,
-        description: "Mount Akagi in Gunma Prefecture. A legendary mountain setting associated with Japanese touge culture.",
-        popupLabel: "GUNMA / TOUGE"
+        description: "Mountain roads around Mount Akagi, Gunma Prefecture.",
+        popupLabel: "GUNMA / TOUGE",
+        bounds: "(36.480,139.100,36.650,139.250)",
+        filters: ['way["name"~"赤城|Akagi",i]', 'way["ref"="4"]']
     }
 };
 
-// Custom map marker
 const racingIcon = L.divIcon({
     className: "racing-marker",
     html: '<div class="marker-pulse"><span></span></div>',
@@ -446,272 +451,112 @@ const racingIcon = L.divIcon({
     iconAnchor: [12, 12]
 });
 
-// Store Hakone road layers
-let hakoneRouteLayers = [];
-let hakoneRouteLoaded = false;
-let hakoneRouteBounds = null;
+const racingRouteLayers = {};
+const overpassEndpoints = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter"
+];
 
-// Load real road geometry from OpenStreetMap
-async function loadHakoneNanamagari() {
+async function fetchOverpassRoute(route) {
+    const selectors = route.filters
+        .map(filter => `${filter}${route.bounds};`)
+        .join("\n");
+    const query = `[out:json][timeout:25];(${selectors});out geom;`;
 
-    if (hakoneRouteLoaded) return;
+    let lastError;
+    for (const endpoint of overpassEndpoints) {
+        try {
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: "data=" + encodeURIComponent(query)
+            });
+            if (!response.ok) throw new Error(`OpenStreetMap returned ${response.status}`);
+            const data = await response.json();
+            const ways = (data.elements || []).filter(element =>
+                element.type === "way" &&
+                Array.isArray(element.geometry) &&
+                element.geometry.length > 1
+            );
+            if (!ways.length) throw new Error("No matching road geometry was found");
+            return ways;
+        } catch (error) {
+            lastError = error;
+        }
+    }
+    throw lastError || new Error("Could not load road geometry");
+}
 
-    const query = `
-    [out:json][timeout:25];
-    way["ref"="732"](35.180,139.025,35.245,139.125);
-    out geom;
-`;
+async function loadRacingRoute(id) {
+    if (racingRouteLayers[id]) return racingRouteLayers[id];
+
+    const route = racingRoutes[id];
+    const ways = await fetchOverpassRoute(route);
+    const layers = [];
+
+    ways.forEach(way => {
+        const points = way.geometry.map(point => [point.lat, point.lon]);
+        const outline = L.polyline(points, {
+            color: "#080808", weight: 9, opacity: 0.88,
+            lineCap: "round", lineJoin: "round"
+        }).addTo(japanMap);
+
+        const line = L.polyline(points, {
+            color: "#168cff", weight: 5, opacity: 1,
+            lineCap: "round", lineJoin: "round"
+        }).addTo(japanMap);
+
+        layers.push(outline, line);
+    });
+
+    const group = L.featureGroup(layers);
+    racingRouteLayers[id] = { layers, bounds: group.getBounds() };
+    return racingRouteLayers[id];
+}
+
+// Add one marker per location. No duplicate marker creation.
+Object.entries(racingRoutes).forEach(([id, route]) => {
+    route.marker = L.marker(route.coordinates, { icon: racingIcon })
+        .addTo(japanMap)
+        .bindPopup(`<div class="map-popup"><strong>${route.name}</strong><p>${route.popupLabel}</p></div>`);
+});
+
+async function selectRacingRoute(id) {
+    const route = racingRoutes[id];
+    if (!route) return;
+
+    document.querySelectorAll(".route-btn").forEach(button => button.classList.remove("active"));
+    const activeButton = document.querySelector(`.route-btn[data-route="${id}"]`);
+    if (activeButton) activeButton.classList.add("active");
+
+    document.getElementById("routeTitle").textContent = route.name;
+    document.getElementById("routeDescription").textContent = "Loading real road geometry from OpenStreetMap…";
 
     try {
-
-        const response = await fetch(
-            "https://overpass-api.de/api/interpreter",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                },
-                body: "data=" + encodeURIComponent(query)
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error("OpenStreetMap request failed");
+        const loaded = await loadRacingRoute(id);
+        if (loaded.bounds && loaded.bounds.isValid()) {
+            japanMap.flyToBounds(loaded.bounds, { padding: [45, 45], duration: 1.5 });
+        } else {
+            japanMap.flyTo(route.coordinates, route.zoom, { duration: 1.5 });
         }
-
-        const data = await response.json();
-
-        const roadWays = data.elements.filter(way =>
-            way.type === "way" &&
-            way.geometry &&
-            way.geometry.length > 1
-        );
-
-        if (!roadWays.length) {
-            throw new Error("Route 732 geometry was not found");
-        }
-
-        // Draw the real road sections
-        roadWays.forEach(way => {
-
-            const points = way.geometry.map(point => [
-                point.lat,
-                point.lon
-            ]);
-
-            // Dark outline
-            L.polyline(points, {
-                color: "#080808",
-                weight: 9,
-                opacity: 0.85,
-                lineCap: "round",
-                lineJoin: "round"
-            }).addTo(japanMap);
-
-            // Racing line
-            L.polyline(points, {
-    color: "#168cff",
-    weight: 6,
-    opacity: 1,
-    lineCap: "round",
-    lineJoin: "round"
-            }).addTo(japanMap);
-
-            hakoneRouteLayers.push(line);
-        });
-
-        // Start: Sanmaibashi
-        const start = L.circleMarker(
-            [35.23468, 139.11085],
-            {
-                radius: 7,
-                color: "#ffffff",
-                weight: 2,
-                fillColor: "#e44b43",
-                fillOpacity: 1
-            }
-        ).addTo(japanMap);
-
-        start.bindPopup("<strong>SANMAIBASHI</strong><p>INITIAL D — START</p>");
-
-        // End: Hatajuku
-        const finish = L.circleMarker(
-            [35.21372, 139.06301],
-            {
-                radius: 7,
-                color: "#ffffff",
-                weight: 2,
-                fillColor: "#e44b43",
-                fillOpacity: 1
-            }
-        ).addTo(japanMap);
-
-        finish.bindPopup("<strong>HATAJUKU</strong><p>INITIAL D — FINISH</p>");
-
-        hakoneRouteLayers.push(start, finish);
-
-        const routeGroup = L.featureGroup(hakoneRouteLayers);
-        hakoneRouteBounds = routeGroup.getBounds();
-
-        hakoneRouteLoaded = true;
-
+        route.marker.openPopup();
+        document.getElementById("routeDescription").textContent = route.description;
     } catch (error) {
-
-        console.error("Hakone route loading error:", error);
-
-        alert(
-            "Could not load Hakone Nanamagari from OpenStreetMap. Please try again."
-        );
+        console.error(`${route.name} loading error:`, error);
+        japanMap.flyTo(route.coordinates, route.zoom, { duration: 1.5 });
+        route.marker.openPopup();
+        document.getElementById("routeDescription").textContent =
+            `${route.description} Road geometry could not be loaded. Try again later.`;
     }
 }
 
-// Create markers
-Object.entries(racingRoutes).forEach(([id, route]) => {
-
-    const marker = L.marker(route.coordinates, {
-        icon: racingIcon
-    }).addTo(japanMap);
-
-    marker.bindPopup(`
-        <div class="map-popup">
-            <strong>${route.name}</strong>
-            <p>${route.popupLabel}</p>
-        </div>
-    `);
-
-    route.marker = marker;
+document.querySelectorAll(".route-btn[data-route]").forEach(button => {
+    button.addEventListener("click", () => selectRacingRoute(button.dataset.route));
 });
 
-// Select route
-async function selectRacingRoute(id) {
-
-    const route = racingRoutes[id];
-
-    if (!route) return;
-
-    if (id === "hakone") {
-
-        await loadHakoneNanamagari();
-
-        if (hakoneRouteBounds) {
-            japanMap.flyToBounds(hakoneRouteBounds, {
-                padding: [45, 45],
-                duration: 1.5
-            });
-        }
-
-    } else {
-
-        japanMap.flyTo(route.coordinates, route.zoom, {
-            duration: 1.5
-        });
-    }
-
-    route.marker.openPopup();
-
-    document.getElementById("routeTitle").textContent = route.name;
-
-    document.getElementById("routeDescription").textContent =
-        route.description;
-
-    document.querySelectorAll(".route-btn").forEach(button => {
-        button.classList.remove("active");
-    });
-
-    const activeButton = document.querySelector(
-        `.route-btn[data-route="${id}"]`
-    );
-
-    if (activeButton) {
-        activeButton.classList.add("active");
-    }
-}
-
-// Button events
-document.querySelectorAll(".route-btn").forEach(button => {
-
-    button.addEventListener("click", () => {
-        selectRacingRoute(button.dataset.route);
-    });
-
-});
-
-// Initial selection
-selectRacingRoute("c1");
-
-// Custom map marker
-
-
-// Create markers
-// Create Japanese route lines and markers
-
-Object.entries(racingRoutes).forEach(([id, route]) => {
-
-    route.line = L.polyline(route.points, {
-        color: "#ff5149",
-        weight: 5,
-        opacity: 0.9
-    }).addTo(japanMap);
-
-    const marker = L.marker(route.coordinates, {
-        icon: racingIcon
-    }).addTo(japanMap);
-
-    marker.bindPopup(`
-        <div class="map-popup">
-            <strong>${route.name}</strong>
-            <p>VYAZIVOK SPEED STARS</p>
-        </div>
-    `);
-
-    route.marker = marker;
-});
-
-// Select route
-function selectRacingRoute(id) {
-
-    const route = racingRoutes[id];
-
-    if (!route) return;
-
-    japanMap.flyTo(route.coordinates, route.zoom, {
-        duration: 1.5
-    });
-
-    route.marker.openPopup();
-
-    document.getElementById("routeTitle").textContent = route.name;
-
-    document.getElementById("routeDescription").textContent =
-    `${route.description} | DISTANCE: ${route.distance} KM`;
-
-    document.querySelectorAll(".route-btn").forEach(button => {
-        button.classList.remove("active");
-    });
-
-    const activeButton = document.querySelector(
-        `.route-btn[data-route="${id}"]`
-    );
-
-    if (activeButton) {
-        activeButton.classList.add("active");
-    }
-}
-
-// Button events
-document.querySelectorAll(".route-btn").forEach(button => {
-
-    button.addEventListener("click", () => {
-        selectRacingRoute(button.dataset.route);
-    });
-
-});
-
-// Initial selection
 selectRacingRoute("c1");
 
 
-/* ===== CUSTOM ROUTE DRAWING SYSTEM ===== */
 
 const addRouteBtn = document.getElementById("addRouteBtn");
 const editorPanel = document.getElementById("routeEditorPanel");
