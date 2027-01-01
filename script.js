@@ -1,4 +1,22 @@
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://guujrazevrbxkenlhqbj.supabase.co";
+const sb_publishable_sH5H6rsVv-SGbbFxg9nykg_miSV80Cq = "ТВОЙ_sb_publishable_КЛЮЧ";
 
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    sb_publishable_sH5H6rsVv-SGbbFxg9nykg_miSV80Cq
+);
+supabaseClient
+    .from("routes")
+    .select("id")
+    .limit(1)
+    .then(({ data, error }) => {
+        if (error) {
+            console.error("SUPABASE ERROR:", error);
+        } else {
+            console.log("SUPABASE CONNECTED!", data);
+        }
+    });
 const menuToggle = document.getElementById("menuToggle");
 const mainNav = document.getElementById("mainNav");
 const year = document.getElementById("year");
