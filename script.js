@@ -1,22 +1,36 @@
+console.log("VSS SCRIPT LOADED");
 // SUPABASE CONNECTION
-const SUPABASE_URL = "https://guujrazevrbxkenlhqbj.supabase.co";
-const sb_publishable_sH5H6rsVv-SGbbFxg9nykg_miSV80Cq = "ТВОЙ_sb_publishable_КЛЮЧ";
+
+const supabaseUrl = "https://guujrazevrbxkenlhqbj.supabase.co";
+
+const supabaseKey = "sb_publishable_sH5H6rsVv-SGbbFxg9nykg_miSV80Cq";
 
 const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    sb_publishable_sH5H6rsVv-SGbbFxg9nykg_miSV80Cq
+    supabaseUrl,
+    supabaseKey
 );
+
+// TEST CONNECTION
+
 supabaseClient
     .from("routes")
     .select("id")
     .limit(1)
-    .then(({ data, error }) => {
+    .then(({ data, error, status }) => {
+
+        console.log("HTTP STATUS:", status);
+
         if (error) {
-            console.error("SUPABASE ERROR:", error);
+            console.log("ERROR MESSAGE:", error.message);
+            console.log("ERROR DETAILS:", error.details);
+            console.log("ERROR HINT:", error.hint);
+            console.log("ERROR CODE:", error.code);
+            console.log("FULL ERROR:", JSON.stringify(error, null, 2));
         } else {
             console.log("SUPABASE CONNECTED!", data);
         }
     });
+
 const menuToggle = document.getElementById("menuToggle");
 const mainNav = document.getElementById("mainNav");
 const year = document.getElementById("year");
@@ -614,19 +628,35 @@ let currentPoints = [];
 let previewLine = null;
 let savedCustomRoutes = [];
 
-const CUSTOM_ROUTES_KEY = "vss_custom_routes";
+// ===== SUPABASE CUSTOM ROUTES =====
+async function loadCustomRoutes() {
+    try {
+        const { data, error } = await supabaseClient
+            .from("routes")
+            .select("*")
+            .order("created_at", { ascending: false });
 
-// Read saved routes
-try {
-    savedCustomRoutes = JSON.parse(
-        localStorage.getItem(CUSTOM_ROUTES_KEY) || "[]"
-    );
+        if (error) throw error;
 
-    if (!Array.isArray(savedCustomRoutes)) {
-        savedCustomRoutes = [];
+        savedCustomRoutes = data || [];
+
+        savedCustomRoutes.forEach(route => {
+            if (
+                route &&
+                typeof route.name === "string" &&
+                Array.isArray(route.points) &&
+                route.points.length >= 2
+            ) {
+                displayCustomRoute(route);
+
+            }
+        });
+
+        console.log("CUSTOM ROUTES LOADED:", savedCustomRoutes.length);
+
+    } catch (error) {
+        console.error("ROUTE LOADING ERROR:", error);
     }
-} catch {
-    savedCustomRoutes = [];
 }
 
 // Update drawing preview
@@ -804,13 +834,24 @@ document.getElementById("routeDescription").textContent =
     deleteBtn.textContent = "×";
     deleteBtn.title = "Delete route";
 
-    deleteBtn.addEventListener("click", () => {
+    deleteBtn.addEventListener("click", async () => {
 
-        const confirmed = confirm(
-            `Delete route "${route.name}"?`
-        );
+    const confirmed = confirm(
+        `Delete route "${route.name}"?`
+    );
 
-        if (!confirmed) return;
+    if (!confirmed) return;
+
+    deleteBtn.disabled = true;
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("routes")
+            .delete()
+            .eq("id", route.id);
+
+        if (error) throw error;
 
         japanMap.removeLayer(line);
         japanMap.removeLayer(marker);
@@ -821,14 +862,8 @@ document.getElementById("routeDescription").textContent =
             item => item.id !== route.id
         );
 
-        localStorage.setItem(
-            CUSTOM_ROUTES_KEY,
-            JSON.stringify(savedCustomRoutes)
-        );
-
         if (
-            document.getElementById("routeTitle").textContent ===
-            route.name
+            document.getElementById("routeTitle").textContent === route.name
         ) {
             document.getElementById("routeTitle").textContent =
                 "SELECT A LOCATION";
@@ -837,11 +872,27 @@ document.getElementById("routeDescription").textContent =
                 "Choose a destination to discover the route.";
         }
 
-    });
+        console.log("ROUTE DELETED:", route.id);
 
+    } catch (error) {
+
+        console.error("ROUTE DELETE ERROR:", error);
+        alert("Could not delete route: " + error.message);
+
+        deleteBtn.disabled = false;
+    }
+
+});
+    // Add custom route to sidebar
     wrapper.append(button, deleteBtn);
 
-    document.querySelector(".route-list").appendChild(wrapper);
+    const routeList = document.querySelector(".route-list");
+
+    if (routeList) {
+        routeList.appendChild(wrapper);
+    } else {
+        console.error("ROUTE LIST NOT FOUND");
+    }
 }
 
 
@@ -850,85 +901,76 @@ document.getElementById("routeDescription").textContent =
 
 
 // Load existing routes
-savedCustomRoutes.forEach(route => {
-
-    if (
-        route &&
-        typeof route.name === "string" &&
-        Array.isArray(route.points) &&
-        route.points.length >= 2 &&
-        route.points.every(point =>
-            Array.isArray(point) &&
-            point.length === 2 &&
-            point.every(Number.isFinite) &&
-            Math.abs(point[0]) <= 90 &&
-            Math.abs(point[1]) <= 180
-        )
-    ) {
-        displayCustomRoute(route);
-    }
-
-});
+loadCustomRoutes();
 
 
-// SAVE CUSTOM ROUTE
-saveRouteBtn.addEventListener("click", () => {
+// SAVE CUSTOM ROUTE TO SUPABASE
+console.log("BEFORE SAVE LISTENER", saveRouteBtn);
+console.log("SAVE HANDLER REGISTERED");
+saveRouteBtn.addEventListener("click", async () => {
+    console.log("SAVE BUTTON CLICKED");
+console.log("CURRENT POINTS:", currentPoints);
+console.log("ROUTE NAME:", routeNameInput.value);
 
     const name = routeNameInput.value.trim();
     const description = routeDescriptionInput.value.trim();
 
-    // Check route name
     if (!name) {
         alert("Please enter a route name.");
         routeNameInput.focus();
         return;
     }
 
-    // Check route points
     if (currentPoints.length < 2) {
         alert("Add at least 2 points to your route.");
         return;
     }
 
-    // Create route object
     const newRoute = {
-        id: crypto.randomUUID(),
-        name: name,
-        description: description,
+        name,
+        description,
         points: currentPoints.map(point => [...point])
     };
 
-    // Save to localStorage
+    saveRouteBtn.disabled = true;
+
     try {
-        const updatedRoutes = [...savedCustomRoutes, newRoute];
+        const { data, error } = await supabaseClient
+            .from("routes")
+            .insert(newRoute)
+            .select()
+            .single();
+            console.log("SUPABASE RESPONSE:", { data, error });
 
-        localStorage.setItem(
-            CUSTOM_ROUTES_KEY,
-            JSON.stringify(updatedRoutes)
-        );
+        if (error) throw error;
 
-        savedCustomRoutes = updatedRoutes;
+        savedCustomRoutes.unshift(data);
+
+        displayCustomRoute(data);
+
+        cancelRouteDrawing();
+
+        routeNameInput.value = "";
+        routeDescriptionInput.value = "";
+
+        alert(`Route "${name}" saved successfully!`);
+
+        console.log("ROUTE SAVED:", data);
 
     } catch (error) {
-        console.error("Route saving error:", error);
-        alert("Could not save route. Storage may be full.");
-        return;
+        console.error("ROUTE SAVE ERROR:", error);
+        alert("Could not save route: " + error.message);
+
+    } finally {
+        saveRouteBtn.disabled = false;
     }
 
-    // Display route on map and in sidebar
-    displayCustomRoute(newRoute);
-
-    // Finish drawing
-    cancelRouteDrawing();
-
-    // Clear inputs
-    routeNameInput.value = "";
-    routeDescriptionInput.value = "";
-
-    // Confirmation
-    alert(`Route "${name}" saved successfully!`);
-
 });
+console.log("AFTER SAVE LISTENER");
+
+    
+
+    
 
 const musicPlayer = document.querySelector(".music-player");
 
@@ -962,3 +1004,15 @@ if (musicPlayer) {
         isDragging = false;
     });
 }
+console.log("SAVE BUTTON:", document.getElementById("saveRouteBtn"));
+
+console.log(
+    "SAVE BUTTON LISTENER TEST:",
+    document.getElementById("saveRouteBtn") !== null
+
+);
+console.log("SCRIPT FINISHED");
+
+console.log("MUSIC PLAYER:", !!document.querySelector(".music-player"));
+
+console.log("SAVE BUTTON:", document.getElementById("saveRouteBtn"));

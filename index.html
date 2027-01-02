@@ -280,7 +280,8 @@
                                         <button id="cancelRouteBtn">CANCEL</button>
                                     </div>
 
-                                    <button type="button" id="saveRouteBtn" class="save-route-btn">SAVE ROUTE</button>
+                                    <button type="button" id="saveRouteBtn" class="save-route-btn">
+                                    SAVE ROUTE</button>
 
                                 </div>
                             </div>
@@ -313,13 +314,7 @@
                      style="background-image: url('images/civic in the gas station.jpg');">
                 </div>
 
-                <div class="gallery-art art-night"
-                     style="background-image: url('images/gallery-night.jpg');">
-                </div>
-
-                <div class="gallery-art art-detail"
-                     style="background-image: url('images/gallery-detail.jpg');">
-                </div>
+                
             </div>
             <p class="gallery-caption">REAL CARS. REAL PEOPLE. REAL MOMENTS. <span>— VSS ARCHIVE</span></p>
         </section>
@@ -453,37 +448,7 @@
         <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
         <script src="script.js"></script>
     </div>
-    <script>
-        const musicPlayer = document.querySelector(".music-player");
-
-        let isDragging = false;
-        let offsetX = 0;
-        let offsetY = 0;
-
-        musicPlayer.addEventListener("mousedown", (e) => {
-        if (e.target.closest("button, input, audio")) return;
-
-        isDragging = true;
-
-        const rect = musicPlayer.getBoundingClientRect();
-
-        offsetX = e.clientX - rect.left;
-        offsetY = e.clientY - rect.top;
-        });
-
-        document.addEventListener("mousemove", (e) => {
-        if (!isDragging) return;
-
-        musicPlayer.style.left = `${e.clientX - offsetX}px`;
-        musicPlayer.style.top = `${e.clientY - offsetY}px`;
-
-        musicPlayer.style.bottom = "auto";
-        });
-
-        document.addEventListener("mouseup", () => {
-        isDragging = false;
-        });
-    </script>
+   
 
 </body>
 </html>
